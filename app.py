@@ -1,6 +1,7 @@
 import argparse
 import csv
 import math
+import re
 from pathlib import Path
 
 from twpay_core import build_transfer_payload, request_online_payload, ValidationError
@@ -50,6 +51,8 @@ def main(argv=None):
             bank_id, account = row["BankID"], row["Account"]
             amount, memo = row.get("Amount") or None, row.get("Msg") or ""
             if bank_id not in bic:
+                if not re.fullmatch(r"[0-9]{3}", bank_id or ""):
+                    raise RuntimeError("無效銀行代碼")
                 raise RuntimeError(f"未知銀行代碼: {bank_id}")
             if args.online:
                 import requests

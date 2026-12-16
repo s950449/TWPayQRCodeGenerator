@@ -21,6 +21,8 @@ test("encodes the maximum exact amount without Number rounding", () => {
 
 for (const [label, input] of [
   ["field injection in memo", { bankId: "004", account: "123", amount: null, memo: "&D1=100" }],
+  ["C1 control sequence in memo", { bankId: "004", account: "123", amount: null, memo: "\x9B2J" }],
+  ["C1 OSC in memo", { bankId: "004", account: "123", amount: null, memo: "\x9D52;c;QUJD\x9C" }],
   ["field injection in account", { bankId: "004", account: "123&D1=100", amount: null, memo: "" }],
   ["partial numeric amount", { bankId: "004", account: "123", amount: "12abc", memo: "" }],
   ["seventeen-digit account", { bankId: "004", account: "12345678901234567", amount: null, memo: "" }]

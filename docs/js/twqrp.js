@@ -6,7 +6,7 @@
  */
 
 export const TWQRP_AMOUNT_MAX = 9999999999999999n;
-const RESERVED_VALUE_CHARS = /[&=?#%\u0000-\u001F\u007F]/u;
+const RESERVED_VALUE_CHARS = /[&=?#%\u0000-\u001F\u007F-\u009F]/u;
 export class TwqrpValidationError extends Error {}
 
 function text(value, field) {
