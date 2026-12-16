@@ -1,0 +1,5 @@
+# Generated BIC assets are compared byte for byte (tests/python/test_bic_assets.py);
+# keep them LF on every checkout, whatever core.autocrlf says.
+data/BIC.csv -text
+docs/data/bic-manifest.json -text
+docs/js/bic-data.js -text
