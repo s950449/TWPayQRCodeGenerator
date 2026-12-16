@@ -1,7 +1,7 @@
 """Safe, atomic publication of generated QR images."""
 from dataclasses import dataclass
 import os
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import re
 import tempfile
 
@@ -13,6 +13,10 @@ class OutputPathError(ValueError):
 def validate_output_stem(stem: str) -> str:
     value = str(stem or "")
     if not value or value in {".", ".."} or Path(value).is_absolute() or "/" in value or "\\" in value:
+        raise OutputPathError("無效輸出檔名")
+    # A drive-qualified name such as "D:x" is not absolute, but on Windows
+    # joining it to the output directory discards the directory entirely.
+    if PureWindowsPath(value).anchor:
         raise OutputPathError("無效輸出檔名")
     if len(value) > 100 or any(ord(c) < 32 or ord(c) == 127 for c in value):
         raise OutputPathError("無效輸出檔名")
@@ -36,6 +40,8 @@ def reserve_output_path(output_dir: Path, stem: str) -> Reservation:
         suffix = "" if number == 0 else f"-{number}"
         target = directory / f"{normalized}{suffix}.png"
         lock = directory / f".{normalized}{suffix}.png.lock"
+        if target.parent != directory or lock.parent != directory:
+            raise OutputPathError("無效輸出檔名")
         try:
             fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
         except FileExistsError:

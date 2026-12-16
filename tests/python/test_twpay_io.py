@@ -1,6 +1,7 @@
+import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest import TestCase
+from unittest import TestCase, mock, skipUnless
 from twpay_io import OutputPathError, reserve_output_path, publish_image
 
 
@@ -9,6 +10,23 @@ class OutputPathTests(TestCase):
         with TemporaryDirectory() as directory:
             with self.assertRaises(OutputPathError):
                 reserve_output_path(Path(directory), "../../owned")
+
+    def test_rejects_drive_qualified_name(self):
+        directory = Path(__file__).resolve().parent
+        for stem in ("D:x", "E:invoice", "c:"):
+            with self.subTest(stem=stem), mock.patch("twpay_io.os.open") as opener:
+                with self.assertRaises(OutputPathError):
+                    reserve_output_path(directory, stem)
+                opener.assert_not_called()
+
+    @skipUnless(os.name == "nt", "drive-relative joins only escape on Windows")
+    def test_refuses_target_outside_output_directory(self):
+        directory = Path(__file__).resolve().parent
+        with mock.patch("twpay_io.validate_output_stem", side_effect=lambda s: s), \
+                mock.patch("twpay_io.os.open") as opener:
+            with self.assertRaises(OutputPathError):
+                reserve_output_path(directory, "D:x")
+            opener.assert_not_called()
 
     def test_reserves_distinct_paths_for_same_stem(self):
         with TemporaryDirectory() as directory:
