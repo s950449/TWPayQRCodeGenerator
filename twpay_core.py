@@ -6,7 +6,7 @@ from dataclasses import dataclass
 AMOUNT_MAX = 9_999_999_999_999_999
 MAX_API_RESPONSE_BYTES = 1_048_576
 DEFAULT_API_URL = "https://i-tw.org/twpay/api"
-_RESERVED = re.compile(r"[&=?#%\x00-\x1f\x7f]")
+_RESERVED = re.compile(r"[&=?#%\x00-\x1f\x7f-\x9f]")
 
 
 class ValidationError(ValueError):
