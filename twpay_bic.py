@@ -89,9 +89,11 @@ def parse_source_bic_csv(content):
     try:
         text = bytes(content).decode("utf-8-sig")
         reader = csv.DictReader(io.StringIO(text, newline=""))
-        headers = tuple(reader.fieldnames or ())
+        # FISC has published headers with stray padding (e.g. "金融機構名稱 ").
+        headers = tuple(name.strip() for name in reader.fieldnames or ())
         if headers not in SOURCE_HEADER_VARIANTS:
             raise BicUpdateError("BIC 來源欄位不符")
+        reader.fieldnames = headers
         result = {}
         for row in reader:
             if row.get("業務別") != SERVICE:
