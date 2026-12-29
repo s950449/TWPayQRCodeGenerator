@@ -62,6 +62,21 @@ class BicAssetTests(TestCase):
         with self.assertRaises(BicUpdateError):
             parse_source_bic_csv(("業務別,代碼,金融機構名稱\n" + row).encode())
 
+    def test_header_padding_is_ignored_but_names_and_order_stay_strict(self):
+        row = '"跨行自動化服務機器業務(金融卡)",004,臺灣銀行\r\n'
+        for header in ["業務別,銀行代號/BIC/總機構代碼,金融機構名稱 ",
+                       " 業務別 , 銀行代號/BIC ,金融機構名稱"]:
+            with self.subTest(header=header):
+                source = header + "\r\n" + row
+                self.assertEqual(
+                    parse_source_bic_csv(source.encode("utf-8-sig")), {"004": "臺灣銀行"},
+                )
+        for header in ["業務別,銀行代號/BIC/總機構代碼,金融機構 名稱",
+                       "業務別,金融機構名稱 ,銀行代號/BIC/總機構代碼",
+                       "業務別,銀行代號/BIC/總機構代碼,金融機構名稱 , "]:
+            with self.subTest(header=header), self.assertRaises(BicUpdateError):
+                parse_source_bic_csv((header + "\r\n" + row).encode())
+
     def test_downloader_refuses_custom_hosts_and_redirects(self):
         for url, redirects in [(CSV_URL, True), ("https://attacker.invalid/", False)]:
             with self.assertRaises(BicUpdateError):
